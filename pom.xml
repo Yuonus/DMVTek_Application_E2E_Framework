@@ -95,8 +95,8 @@
 
 					<suiteXmlFiles>
 						<suiteXmlFile>
-							src/test/resources/testrunners/testng_regression.xml</suiteXmlFile>
-<!--						 <suiteXmlFile>${suiteXmlFile}</suiteXmlFile>-->
+							src/test/resources/testrunners/testng_regression.xml</suiteXmlFile> <!--For Jobs and Regular Test Execution-->
+						<suiteXmlFile>${suiteXmlFile}</suiteXmlFile> <!--For Piple line Execution-->
 					</suiteXmlFiles>
 					<argLine>
 						-javaagent:${settings.localRepository}/org/aspectj/aspectjweaver/1.9.26/aspectjweaver-1.9.26.jar
