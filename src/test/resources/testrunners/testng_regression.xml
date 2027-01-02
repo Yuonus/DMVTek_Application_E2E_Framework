@@ -22,7 +22,7 @@
 	</test>
 
 		<test name="Accounts Page Test">
-			<parameter name="browser" value="firefox" />
+			<parameter name="browser" value="firefox" /> 
 			<classes>
 				<class name="com.qa.retail.tests.AccountsPageTest" />
 			</classes>

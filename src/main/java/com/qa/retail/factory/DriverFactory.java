@@ -3,12 +3,16 @@ package com.qa.retail.factory;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URL;
 import java.util.Properties;
 
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.safari.SafariDriver;
 
 import com.qa.retail.exception.FrameworkException;
@@ -29,16 +33,40 @@ public class DriverFactory {
 
 		switch (browserName.toLowerCase().trim()) {
 		case "chrome":
-			// driver = new ChromeDriver(optionsManager.getChromeOptions());
-			tlDriver.set(new ChromeDriver(optionsManager.getChromeOptions()));
+			// New Addition for RemoteWebDriver
+			if(Boolean.parseBoolean(prop.getProperty("remote"))) {
+				// run it on Grid
+				intitRemoteDriver(browserName);
+			}
+			else {
+				// run it on local
+				// driver = new ChromeDriver(optionsManager.getChromeOptions());
+				tlDriver.set(new ChromeDriver(optionsManager.getChromeOptions()));
+			}
 			break;
 		case "firefox":
-			// driver = new FirefoxDriver(optionsManager.getFirefoxOptions());
-			tlDriver.set(new FirefoxDriver(optionsManager.getFirefoxOptions()));
+			// New Addition for RemoteWebDriver
+			if(Boolean.parseBoolean(prop.getProperty("remote"))) {
+				// run it on Grid
+				intitRemoteDriver(browserName);
+			}
+			else {
+				// run it on local
+				// driver = new FirefoxDriver(optionsManager.getFirefoxOptions());
+				tlDriver.set(new FirefoxDriver(optionsManager.getFirefoxOptions()));
+			}
 			break;
 		case "edge":
-			// driver = new EdgeDriver(optionsManager.getEdgeOptions());
-			tlDriver.set(new EdgeDriver(optionsManager.getEdgeOptions()));
+			// New Addition for RemoteWebDriver
+			if(Boolean.parseBoolean(prop.getProperty("remote"))) {
+				// run it on Grid
+				intitRemoteDriver(browserName);
+			}
+			else {
+				// run it on local
+				// driver = new EdgeDriver(optionsManager.getEdgeOptions());
+				tlDriver.set(new EdgeDriver(optionsManager.getEdgeOptions()));
+			}
 			break;
 		case "safari":
 			// driver = new SafariDriver();
@@ -54,6 +82,69 @@ public class DriverFactory {
 		return getDriver();
 	}
 	
+	// Newly added method for RemoteWebDriver
+	// Y private?: Because we don't want to give direct access to this method
+	// The purpose of this method is to run the test on GRID
+	private void intitRemoteDriver(String browserName) {
+		System.out.println("Running the TESTS on GRID with browser: " + browserName);
+		try {
+		switch (browserName.toLowerCase().trim()) {
+		case "chrome":
+			tlDriver.set(new RemoteWebDriver(new URL(prop.getProperty("huburl")), optionsManager.getChromeOptions()));
+			break;
+		case "edge":
+			tlDriver.set(new RemoteWebDriver(new URL(prop.getProperty("huburl")), optionsManager.getEdgeOptions()));
+			break;
+		case "firefox":
+			tlDriver.set(new RemoteWebDriver(new URL(prop.getProperty("huburl")), optionsManager.getFirefoxOptions()));
+			break;
+		default:
+			System.out.println("Invalid browser name. Cannot execute tests on Selenium Grid.");
+			break;
+			// we can also throw this exception
+            // throw new IllegalArgumentException("Unsupported browser: " + browserName);
+		}
+		} 
+		catch(MalformedURLException e) {
+			throw new RuntimeException("Invalid Selenium Grid URL", e);
+		}
+	}
+	
+	/*  new URL(): The constructor URL(String) is deprecated since version 20
+	 	You can fix it by using URI first and then converting it to URL using .toURL().
+		Replace: new URL(prop.getProperty("huburl"))
+		With: URI.create(prop.getProperty("huburl")).toURL()
+		Why use URI?
+		   :: URI.create() creates a URI object from the URL string.
+		   :: .toURL() converts the URI into a URL object.
+		   :: RemoteWebDriver accepts the URL object.
+		One small improvement: You can also remove the try-catch and MalformedURLException handling 
+		if you use URI.create() directly, since invalid URI syntax throws IllegalArgumentException instead.
+	 */
+
+	// Updated RemoteWebDriver initialization method:
+//	private void initRemoteDriverxxx(String browserName) {
+//	    System.out.println("Running the TESTS on GRID with browser: " + browserName);
+//	    try {
+//	        URL gridUrl = URI.create(prop.getProperty("huburl")).toURL();
+//	        switch (browserName.toLowerCase().trim()) {
+//	        case "chrome":
+//	            tlDriver.set(new RemoteWebDriver(gridUrl, optionsManager.getChromeOptions()));
+//	            break;
+//	        case "edge":
+//	            tlDriver.set(new RemoteWebDriver(gridUrl, optionsManager.getEdgeOptions()));
+//	            break;
+//	        case "firefox":
+//	            tlDriver.set(new RemoteWebDriver(gridUrl, optionsManager.getFirefoxOptions()));
+//	            break;
+//	        default:
+//	            throw new IllegalArgumentException("Unsupported browser: " + browserName);
+//	        }
+//	    } catch (MalformedURLException e) {
+//	        throw new RuntimeException("Invalid Selenium Grid URL", e);
+//	    }
+//	}
+		
 	public static WebDriver getDriver() {
 		return tlDriver.get();
 	}
